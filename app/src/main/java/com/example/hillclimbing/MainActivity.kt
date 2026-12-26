@@ -167,10 +167,12 @@ fun GameWebViewScreen(
                                 `;
                                 document.head.appendChild(style);
 
+                                var lockedTimer = null;
                                 function processLockedStages() {
-                                    var elements = document.querySelectorAll('div');
+                                    if (document.querySelector('canvas[class*="w-full h-full"]')) return;
+                                    var elements = document.querySelectorAll('.selection-card-side');
                                     elements.forEach(function(el) {
-                                        var text = el.innerText || '';
+                                        var text = el.textContent || '';
                                         if ((text.includes('CITY') || text.includes('DESERT')) && 
                                             text.includes('LOCKED') && 
                                             !el.dataset.lockedProcessed && 
@@ -196,13 +198,15 @@ fun GameWebViewScreen(
                                     });
                                 }
 
-                                var observer = new MutationObserver(function(mutations) {
-                                    processLockedStages();
+                                var observer = new MutationObserver(function() {
+                                    if (lockedTimer) return;
+                                    lockedTimer = setTimeout(function() {
+                                        lockedTimer = null;
+                                        processLockedStages();
+                                    }, 250);
                                 });
                                 observer.observe(document.body, { childList: true, subtree: true });
-                                setTimeout(function() {
-                                    processLockedStages();
-                                }, 500);
+                                setTimeout(processLockedStages, 500);
                             })();
                             """.trimIndent(),
                             null
